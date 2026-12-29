@@ -29,12 +29,12 @@ The commands below run in PowerShell, from this folder.
    ssh-keygen -t ed25519 -f $HOME\.ssh\virtudan_deploy
    ```
 
-2. **Name the server** in `C:\Users\<you>\.ssh\config`. Use the IP address and the key you chose when creating the server:
+2. **Name the server** in `C:\Users\<you>\.ssh\config`. On Oracle Linux, write `opc` instead of `ubuntu`. Use the IP address and the key you chose when creating the server:
 
    ```
    Host virtudan
        HostName 203.0.113.10
-       User ubuntu        # opc on Oracle Linux
+       User ubuntu
        IdentityFile ~/.ssh/your_server_key
    ```
 

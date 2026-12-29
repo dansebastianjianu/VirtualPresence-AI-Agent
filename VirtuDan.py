@@ -9,7 +9,7 @@ from pypdf import PdfReader
 # Telegram_interact.py must be in the same folder as this script.
 from Telegram_interact import _send_telegram, send_telegram_with_questions
 from telegram_answers import start_listener
-from qa_store import SEARCH_ANSWERS, search_answers
+from qa_store import SEARCH_ANSWERS, all_answers
 
 MAX_STEPS = 6
 
@@ -51,8 +51,6 @@ Here is the person's LinkedIn profile so that you can answer questions:
 Engage with the user. Be professional and engaging, as if talking to a potential client or future employer who came across the website.
 Always stay in character as the digital twin of the person you are representing.
 
-If a question is about the person and the answer is not in the information above, call search_answers first. Treat a result that really 
-answers the question as part of the information above.
 
 For every question, apply the first case that fits:
 
@@ -117,7 +115,6 @@ RECORD_UNKNOWN_QUESTION = {
 TOOL_SCHEMAS = [
     {"type": "function", "function": RECORD_USER_DETAILS},
     {"type": "function", "function": RECORD_UNKNOWN_QUESTION},
-    {"type": "function", "function": SEARCH_ANSWERS},
 ]
 
 
@@ -135,7 +132,6 @@ def record_user_details(email, name="", notes=""):
 TOOLS = {
     "record_user_details": record_user_details,
     "send_telegram_with_questions": send_telegram_with_questions,
-    "search_answers": search_answers,
 }
 
 
@@ -207,13 +203,24 @@ def main():
 
     # Gradio calls this once for every message a visitor sends.
     def chat(message, history):
-        messages = [{"role": "system", "content": system_prompt}]
+        answers = all_answers()
+        print(f"Saved answers: {len(answers)} characters", flush=True)
+        system = (
+            system_prompt
+            + "\n\n# Answers the person has already given\n\n"
+            + "These are part of the information you were given. Use them to answer.\n\n"
+            + answers
+        )
+        messages = [{"role": "system", "content": system}]
         messages += [{"role": m["role"], "content": as_text(m["content"])} for m in history]
         messages.append({"role": "user", "content": message})
         return run_with_fallback(messages)
 
     gr.ChatInterface(chat).launch(inbrowser=True)
 
+
+if __name__ == "__main__":
+    main()
 
 if __name__ == "__main__":
     main()

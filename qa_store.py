@@ -81,6 +81,13 @@ def search_answers(keywords):
     return {"ok": True, "results": [{"question": q, "answer": a} for q, a in rows]}
 
 
+def all_answers():
+    """Every saved answer as text, to include in the system prompt."""
+    with closing(_connect()) as db:
+        rows = db.execute("SELECT question, answer FROM qa").fetchall()
+    return "\n\n".join(f"Q: {q}\nA: {a}" for q, a in rows)
+
+
 def main(args):
     if args == ["add"]:
         add_answer(input("Question: "), input("Answer: "))

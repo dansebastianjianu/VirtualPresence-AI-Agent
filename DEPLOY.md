@@ -10,16 +10,16 @@ The PDF, the summary, `qa.db` and `.env` are private. They stay on your PC and o
 
 ## Set up the server, once
 
-You need an Ubuntu server with a public IP address and ports 22, 80 and 443 open. On Oracle Cloud, open 80 and 443 in the subnet's security list.
+You need a server running Ubuntu or Oracle Linux, with a public IP address and ports 22, 80 and 443 open. On Oracle Cloud, open 80 and 443 in the subnet's security list.
 
-On Oracle Cloud Always Free, choose an Ubuntu image and one of these shapes:
+On Oracle Cloud Always Free, choose Ubuntu (login name `ubuntu`) or Oracle Linux 8, 9 or 10 (login name `opc`), and one of these shapes:
 
 | Shape | Size | Good to know |
 |---|---|---|
 | `VM.Standard.E2.1.Micro` | 1 GB, 1/8 processor | Enough for VirtuDan. Under limits like these, it started in about 30 seconds and used about 170 MB. |
-| `VM.Standard.A1.Flex` | Choose 1 processor and 2 GB | Often out of stock. Choose the small size, not the maximum, so that it looks less idle. |
+| `VM.Standard.A1.Flex` | 1 processor and 6 GB, or 2 GB if the console lets you change it | Plenty for VirtuDan. Can be out of stock. |
 
-**Oracle can take back a free server that looks idle for 7 days** ([its rule](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm)). On the Micro shape, idle means that processor and network use are both under 20%, which is likely for a quiet chat. On A1, memory use must also be under 20%. Back up the answers regularly (see "Look after it"), so that you can move to a new server without losing them.
+**Oracle can take back a free server that looks idle for 7 days** ([its rule](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm)). On the Micro shape, idle means that processor and network use are both under 20%, which is likely for a quiet chat. On A1, memory use must also be under 20%, which is likely with 6 GB. Back up the answers regularly (see "Look after it"), so that you can move to a new server without losing them.
 
 The commands below run in PowerShell, from this folder.
 
@@ -34,7 +34,7 @@ The commands below run in PowerShell, from this folder.
    ```
    Host virtudan
        HostName 203.0.113.10
-       User ubuntu
+       User ubuntu        # opc on Oracle Linux
        IdentityFile ~/.ssh/your_server_key
    ```
 
@@ -66,7 +66,7 @@ The commands below run in PowerShell, from this folder.
    |---|---|---|
    | Secret | `DEPLOY_SSH_KEY` | The content of `virtudan_deploy` (the file without `.pub`) |
    | Secret | `DEPLOY_KNOWN_HOSTS` | The output of `ssh-keyscan 203.0.113.10` |
-   | Variable | `DEPLOY_USER` | `ubuntu` |
+   | Variable | `DEPLOY_USER` | `ubuntu`, or `opc` on Oracle Linux |
    | Variable | `DEPLOY_HOST` | The server's IP address |
 
 7. **Stop the copy on your PC.** Only one copy can listen to the Telegram bot at a time.

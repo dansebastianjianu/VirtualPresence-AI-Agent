@@ -10,7 +10,7 @@ services:
     ports:
       - "127.0.0.1:7860:7860"   # this computer only
     volumes:
-      - ./twin:/app/twin:ro
+      - ./twin:/app/twin:ro,z   # z: lets the container read it on Oracle Linux (SELinux)
       - answers:/data
 
   caddy:

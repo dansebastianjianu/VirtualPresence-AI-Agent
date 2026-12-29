@@ -1,0 +1,17 @@
+# Private or local files: never push these, the repository is public.
+.env
+twin/
+*.db
+backups/
+restored/
+*.pdf
+summary.txt
+
+.venv/
+venv/
+__pycache__/
+
+# Terraform: the state and settings describe your Oracle account.
+.terraform/
+*.tfstate*
+*.tfvars

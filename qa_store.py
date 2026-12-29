@@ -5,14 +5,17 @@ Command line:
   python qa_store.py list            show everything
   python qa_store.py search WORDS    try a search
   python qa_store.py delete ID       remove an entry
+  python qa_store.py backup FILE     copy the database, safe while the twin runs
 """
+import os
 import re
 import sqlite3
 import sys
 from contextlib import closing
 from pathlib import Path
 
-DB_PATH = Path(__file__).with_name("qa.db")
+# The container sets QA_DB to a file in its storage volume.
+DB_PATH = Path(os.environ.get("QA_DB") or Path(__file__).with_name("qa.db"))
 MAX_RESULTS = 5
 
 SEARCH_ANSWERS = {
@@ -101,6 +104,10 @@ def main(args):
             print(f"- {result['question']}\n    {result['answer']}")
     elif len(args) == 2 and args[0] == "delete" and args[1].isdigit():
         print("Deleted." if delete_answer(int(args[1])) else "No entry with that ID.")
+    elif len(args) == 2 and args[0] == "backup":
+        with closing(_connect()) as db, closing(sqlite3.connect(args[1])) as copy:
+            db.backup(copy)
+        print("Backup written.")
     else:
         print(__doc__)
 

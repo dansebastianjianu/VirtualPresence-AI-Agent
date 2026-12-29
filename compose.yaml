@@ -1,0 +1,30 @@
+# On your PC:     docker compose up --build
+# On the server:  GitHub Actions runs this file with "--profile server", which adds HTTPS.
+services:
+  twin:
+    build: .
+    image: ghcr.io/dansebastianjianu/virtualpresence-ai-agent:${IMAGE_TAG:-latest}
+    init: true
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "127.0.0.1:7860:7860"   # this computer only
+    volumes:
+      - ./twin:/app/twin:ro,z   # z: lets the container read it on Oracle Linux (SELinux)
+      - answers:/data
+
+  caddy:
+    image: caddy:2-alpine
+    profiles: [server]
+    restart: unless-stopped
+    # Gets and renews the HTTPS certificate by itself.
+    command: caddy reverse-proxy --from ${SITE_ADDRESS:-localhost} --to twin:7860
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - certificates:/data
+
+volumes:
+  answers:
+  certificates:

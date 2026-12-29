@@ -12,7 +12,14 @@ The PDF, the summary, `qa.db` and `.env` are private. They stay on your PC and o
 
 You need an Ubuntu server with a public IP address and ports 22, 80 and 443 open. On Oracle Cloud, open 80 and 443 in the subnet's security list.
 
-**On Oracle Cloud Always Free,** choose an Ubuntu image and the `VM.Standard.A1.Flex` shape with **1 OCPU and 2 GB of memory**, not the maximum. Oracle can take back a free server when its processor, network and memory use all stay under 20% for 7 days ([its rule](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm)). VirtuDan and Docker use about 350 MB before counting Ubuntu itself, so a small server should stay above 20% of memory while a large one would not. After a day, check Memory utilization on the server's Metrics page. If it is under 25%, reduce the memory to 1 GB.
+On Oracle Cloud Always Free, choose an Ubuntu image and one of these shapes:
+
+| Shape | Size | Good to know |
+|---|---|---|
+| `VM.Standard.E2.1.Micro` | 1 GB, 1/8 processor | Enough for VirtuDan. Under limits like these, it started in about 30 seconds and used about 170 MB. |
+| `VM.Standard.A1.Flex` | Choose 1 processor and 2 GB | Often out of stock. Choose the small size, not the maximum, so that it looks less idle. |
+
+**Oracle can take back a free server that looks idle for 7 days** ([its rule](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm)). On the Micro shape, idle means that processor and network use are both under 20%, which is likely for a quiet chat. On A1, memory use must also be under 20%. Back up the answers regularly (see "Look after it"), so that you can move to a new server without losing them.
 
 The commands below run in PowerShell, from this folder.
 

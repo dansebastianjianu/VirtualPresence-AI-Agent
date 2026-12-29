@@ -12,6 +12,8 @@ The PDF, the summary, `qa.db` and `.env` are private. They stay on your PC and o
 
 You need an Ubuntu server with a public IP address and ports 22, 80 and 443 open. On Oracle Cloud, open 80 and 443 in the subnet's security list.
 
+**On Oracle Cloud Always Free,** choose an Ubuntu image and the `VM.Standard.A1.Flex` shape with **1 OCPU and 2 GB of memory**, not the maximum. Oracle can take back a free server when its processor, network and memory use all stay under 20% for 7 days ([its rule](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm)). VirtuDan and Docker use about 350 MB before counting Ubuntu itself, so a small server should stay above 20% of memory while a large one would not. After a day, check Memory utilization on the server's Metrics page. If it is under 25%, reduce the memory to 1 GB.
+
 The commands below run in PowerShell, from this folder.
 
 1. **Create a key for GitHub.** Press Enter when asked for a passphrase.

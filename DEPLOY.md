@@ -8,18 +8,47 @@
 
 The PDF, the summary, `qa.db` and `.env` are private. They stay on your PC and on the server, never unencrypted in this public repository.
 
+## Create an Oracle server with Terraform
+
+This creates a free Ubuntu server and its network, with the right ports open. It tries the Arm server first (1 processor, 2 GB), then the AMD one (1 GB), and repeats every 10 minutes until Oracle has room. To use another server, skip to the next section.
+
+1. **Create the key you will log in with.** Give it a passphrase if you like.
+
+   ```powershell
+   ssh-keygen -t ed25519 -f $HOME\.ssh\virtudan_oracle
+   ```
+
+2. **Give Terraform access to your Oracle account.** In the Oracle console, open Profile > My profile > API keys > Add API key. Choose "Generate API key pair", download the private key and select Add. Save the key as `C:\Users\<you>\.oci\oci_api_key.pem`. Copy the text that Oracle shows into a file named `config` in the same folder (no `.txt` at the end), and change its last line to `key_file=~/.oci/oci_api_key.pem`.
+
+3. **Tell Terraform which account to use.** Create `infra\oracle\terraform.tfvars` with the `tenancy` value from that `config` file:
+
+   ```
+   tenancy_ocid = "ocid1.tenancy.oc1..your_value"
+   ```
+
+4. **Start it**, and leave the window open. The PC must stay awake.
+
+   ```powershell
+   cd infra\oracle
+   .\create-server.ps1
+   ```
+
+   It prints the server's IP address when it succeeds. If Oracle says a network limit is reached, delete the unused networks (VCNs) that the console created earlier.
+
+Running it again never changes or replaces a server that already exists. Keep `terraform.tfstate`, because it's how Terraform remembers what it created. These files and your keys stay on your PC. To delete the server on purpose, remove `prevent_destroy` from `main.tf` and run `terraform destroy`. This also deletes the saved answers, so back them up first.
+
 ## Set up the server, once
 
-You need a server running Ubuntu or Oracle Linux, with a public IP address and ports 22, 80 and 443 open. On Oracle Cloud, open 80 and 443 in the subnet's security list.
+You need a server running Ubuntu or Oracle Linux, with a public IP address and ports 22, 80 and 443 open. The Terraform files above take care of this. If you create an Oracle server in the console instead, open 80 and 443 in the subnet's security list.
 
-On Oracle Cloud Always Free, choose Ubuntu (login name `ubuntu`) or Oracle Linux 8, 9 or 10 (login name `opc`), and one of these shapes:
+In the console, choose Ubuntu (login name `ubuntu`) or Oracle Linux 8, 9 or 10 (login name `opc`), and one of these shapes:
 
 | Shape | Size | Good to know |
 |---|---|---|
 | `VM.Standard.E2.1.Micro` | 1 GB, 1/8 processor | Enough for VirtuDan. Under limits like these, it started in about 30 seconds and used about 170 MB. |
 | `VM.Standard.A1.Flex` | 1 processor and 6 GB, or 2 GB if the console lets you change it | Plenty for VirtuDan. Can be out of stock. |
 
-**Oracle can take back a free server that looks idle for 7 days** ([its rule](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm)). On the Micro shape, idle means that processor and network use are both under 20%, which is likely for a quiet chat. On A1, memory use must also be under 20%, which is likely with 6 GB. Back up the answers regularly (see "Look after it"), so that you can move to a new server without losing them.
+**Oracle can take back a free server that looks idle for 7 days** ([its rule](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm)). On the Micro shape, idle means that processor and network use are both under 20%, which is likely for a quiet chat. On A1, memory use must also be under 20%, which is likely with 6 GB and less so with 2 GB. Back up the answers regularly (see "Look after it"), so that you can move to a new server without losing them.
 
 The commands below run in PowerShell, from this folder.
 
@@ -35,7 +64,7 @@ The commands below run in PowerShell, from this folder.
    Host virtudan
        HostName 203.0.113.10
        User ubuntu
-       IdentityFile ~/.ssh/your_server_key
+       IdentityFile ~/.ssh/virtudan_oracle
    ```
 
 3. **Prepare the server and allow the GitHub key.**

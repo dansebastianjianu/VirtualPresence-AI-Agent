@@ -10,3 +10,8 @@ summary.txt
 .venv/
 venv/
 __pycache__/
+
+# Terraform: the state and settings describe your Oracle account.
+.terraform/
+*.tfstate*
+*.tfvars

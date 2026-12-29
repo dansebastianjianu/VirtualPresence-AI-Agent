@@ -10,7 +10,7 @@ if ($LASTEXITCODE -ne 0) { throw "terraform init failed" }
 while ($true) {
     foreach ($server in "arm", "amd") {
         Write-Host "$(Get-Date -Format 'HH:mm') Trying the $server server"
-        $log = terraform apply -input=false -auto-approve -no-color "-var=server=$server" 2>&1 | ForEach-Object { "$_" }
+        $log = @(terraform apply -input=false -auto-approve -no-color "-var=server=$server" 2>&1 | ForEach-Object { "$_" })
         if ($LASTEXITCODE -eq 0) {
             Write-Host "The server is ready:"
             terraform output

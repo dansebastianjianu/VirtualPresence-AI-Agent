@@ -12,6 +12,8 @@ from telegram_answers import start_listener
 from qa_store import SEARCH_ANSWERS, all_answers
 
 MAX_STEPS = 6
+PROFILE_PDF = "twin/LinkedIn_DJI.pdf"
+PROFILE_SUMMARY = "twin/summary.txt"
 
 MODELS = [
     {
@@ -189,38 +191,61 @@ def as_text(content):
 
 
 def load_system_prompt():
-    reader = PdfReader("twin/LinkedIn_DJI.pdf")
+    reader = PdfReader(PROFILE_PDF)
     linkedin = "\n".join(page.extract_text() or "" for page in reader.pages)
-    with open("twin/summary.txt", "r", encoding="utf-8") as f:
+    with open(PROFILE_SUMMARY, "r", encoding="utf-8") as f:
         summary = f.read()
     return SYSTEM_PROMPT.format(summary=summary, linkedin=linkedin)
+
+
+_profile = {"stamp": None, "prompt": None}
+
+
+def current_system_prompt():
+    """The system prompt, read again whenever the PDF or the summary changes."""
+    try:
+        stamp = [
+            (os.stat(path).st_mtime_ns, os.stat(path).st_size)
+            for path in (PROFILE_PDF, PROFILE_SUMMARY)
+        ]
+        if stamp != _profile["stamp"]:
+            _profile["prompt"] = load_system_prompt()
+            _profile["stamp"] = stamp
+            print("Profile loaded", flush=True)
+    except Exception as error:
+        # A bad file must not take the site down: keep the last good version.
+        if _profile["prompt"] is None:
+            raise
+        print(f"Could not reload the profile, keeping the old one: {error!r}", flush=True)
+    return _profile["prompt"]
+
+
+def build_system_message():
+    """Built for every message, so new answers and profile files apply at once."""
+    answers = all_answers()
+    print(f"Saved answers: {len(answers)} characters", flush=True)
+    return (
+        current_system_prompt()
+        + "\n\n# Answers the person has already given\n\n"
+        + "These are part of the information you were given. Use them to answer.\n\n"
+        + answers
+    )
 
 
 def main():
     load_dotenv(override=True)
     start_listener()
-    system_prompt = load_system_prompt()
+    current_system_prompt()  # stop here if the profile files are missing
 
     # Gradio calls this once for every message a visitor sends.
     def chat(message, history):
-        answers = all_answers()
-        print(f"Saved answers: {len(answers)} characters", flush=True)
-        system = (
-            system_prompt
-            + "\n\n# Answers the person has already given\n\n"
-            + "These are part of the information you were given. Use them to answer.\n\n"
-            + answers
-        )
-        messages = [{"role": "system", "content": system}]
+        messages = [{"role": "system", "content": build_system_message()}]
         messages += [{"role": m["role"], "content": as_text(m["content"])} for m in history]
         messages.append({"role": "user", "content": message})
         return run_with_fallback(messages)
 
     gr.ChatInterface(chat).launch(inbrowser=True)
 
-
-if __name__ == "__main__":
-    main()
 
 if __name__ == "__main__":
     main()

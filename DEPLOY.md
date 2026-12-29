@@ -1,0 +1,77 @@
+# Running VirtuDan on a server
+
+| What changes | What you do | What happens |
+|---|---|---|
+| Code | Push or merge to `main` | GitHub Actions tests it, builds the image and restarts the container |
+| An answer | Reply to the bot on Telegram | Used from the next message, no restart |
+| PDF or summary | Run `.\scripts\update-profile.ps1` | Used from the next message, no restart |
+
+The PDF, the summary, `qa.db` and `.env` are private. They stay on your PC and on the server, never in this public repository.
+
+## Set up the server, once
+
+You need an Ubuntu server with a public IP address and ports 22, 80 and 443 open. On Oracle Cloud, open 80 and 443 in the subnet's security list.
+
+The commands below run in PowerShell, from this folder.
+
+1. **Create a key for GitHub.** Press Enter when asked for a passphrase.
+
+   ```powershell
+   ssh-keygen -t ed25519 -f $HOME\.ssh\virtudan_deploy
+   ```
+
+2. **Name the server** in `C:\Users\<you>\.ssh\config`. Use the IP address and the key you chose when creating the server:
+
+   ```
+   Host virtudan
+       HostName 203.0.113.10
+       User ubuntu
+       IdentityFile ~/.ssh/your_server_key
+   ```
+
+3. **Prepare the server and allow the GitHub key.**
+
+   ```powershell
+   scp scripts/server-setup.sh virtudan:
+   ssh virtudan "sh server-setup.sh"
+   scp $HOME\.ssh\virtudan_deploy.pub virtudan:deploy.pub
+   ssh virtudan "cat deploy.pub >> .ssh/authorized_keys && rm deploy.pub"
+   ```
+
+4. **Choose the public name.** A free name from [DuckDNS](https://www.duckdns.org) works. Point it to the server's IP address.
+
+5. **Send the private files.** Put the PDF, the summary and your current `qa.db` in the `twin` folder. Add `SITE_ADDRESS=your-name.duckdns.org` to `.env`, then:
+
+   ```powershell
+   scp .env virtudan:virtudan/.env
+   ssh virtudan "chmod 600 virtudan/.env"
+   scp twin/qa.db virtudan:virtudan/twin/qa.db
+   .\scripts\update-profile.ps1
+   ```
+
+   `qa.db` is only imported the first time. After that, the server's copy is the real one.
+
+6. **Tell GitHub about the server**, in the repository under Settings > Secrets and variables > Actions.
+
+   | Kind | Name | Value |
+   |---|---|---|
+   | Secret | `DEPLOY_SSH_KEY` | The content of `virtudan_deploy` (the file without `.pub`) |
+   | Secret | `DEPLOY_KNOWN_HOSTS` | The output of `ssh-keyscan 203.0.113.10` |
+   | Variable | `DEPLOY_USER` | `ubuntu` |
+   | Variable | `DEPLOY_HOST` | The server's IP address |
+
+7. **Stop the copy on your PC.** Only one copy can listen to the Telegram bot at a time.
+
+8. **Deploy.** In the Actions tab, open "Test and deploy" and choose Run workflow. Later pushes to `main` deploy by themselves.
+
+## Look after it
+
+- **Back up the answers:** `.\scripts\backup-answers.ps1` saves a dated copy in `backups`. Do this regularly, because a free server can be taken back.
+- **Read the logs:** `ssh virtudan "cd virtudan && docker compose logs --tail 50 twin"`
+- **Go back to an older version:** in the Actions tab, open the last good run and choose Re-run all jobs.
+- **Move to a new server:** repeat the setup with your latest backup saved as `twin/qa.db`.
+- **Never run `docker compose down -v`:** the `-v` deletes the saved answers.
+
+## Try it on your PC
+
+With Docker Desktop, `docker compose up --build` starts it at http://localhost:7860. Without Docker, `python VirtuDan.py` works as before and uses the `qa.db` next to it.

@@ -1,0 +1,11 @@
+# Private or local files: never push these, the repository is public.
+.env
+twin/
+*.db
+backups/
+*.pdf
+summary.txt
+
+.venv/
+venv/
+__pycache__/

@@ -6,6 +6,7 @@ on:
   pull_request:
   push:
     branches: [main]
+    paths-ignore: ["encrypted/**"]   # a backup must not restart the server
   workflow_dispatch:
 
 permissions:

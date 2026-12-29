@@ -6,7 +6,7 @@
 | An answer | Reply to the bot on Telegram | Used from the next message, no restart |
 | PDF or summary | Run `.\scripts\update-profile.ps1` | Used from the next message, no restart |
 
-The PDF, the summary, `qa.db` and `.env` are private. They stay on your PC and on the server, never in this public repository.
+The PDF, the summary, `qa.db` and `.env` are private. They stay on your PC and on the server, never unencrypted in this public repository.
 
 ## Set up the server, once
 
@@ -67,6 +67,8 @@ The commands below run in PowerShell, from this folder.
 ## Look after it
 
 - **Back up the answers:** `.\scripts\backup-answers.ps1` saves a dated copy in `backups`. Do this regularly, because a free server can be taken back.
+- **Keep an encrypted backup on GitHub:** install [age](https://github.com/FiloSottile/age) once with `winget install FiloSottile.age`, then run `.\scripts\backup-to-git.ps1` and push the `encrypted` folder. It holds the PDF, the summary and the server's latest answers. The first run creates the private key in `C:\Users\<you>\.virtudan\backup-key.txt`. Keep a copy in a password manager, because nothing can open the backups without it. If the key ever leaks, every backup already pushed can be read, since the repository is public.
+- **Open an encrypted backup:** `.\scripts\restore-from-git.ps1` writes the files to `restored`.
 - **Read the logs:** `ssh virtudan "cd virtudan && docker compose logs --tail 50 twin"`
 - **Go back to an older version:** in the Actions tab, open the last good run and choose Re-run all jobs.
 - **Move to a new server:** repeat the setup with your latest backup saved as `twin/qa.db`.

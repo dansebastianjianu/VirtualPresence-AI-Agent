@@ -3,6 +3,7 @@
 twin/
 *.db
 backups/
+restored/
 *.pdf
 summary.txt
 
